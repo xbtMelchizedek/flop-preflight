@@ -1,0 +1,16 @@
+{
+  "name": "flop-preflight",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Live read-only page: can a FLOP devnet buyer run a session right now?",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "preflight": "node src/run.js",
+    "secret-scan": "python3 scripts/secret_scan.py"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
