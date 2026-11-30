@@ -1,0 +1,15 @@
+/* Adapted from Arc's free empty-state (registry/components/empty-state/empty-state.module.css, MIT, see LICENSE).
+   Changes: .root renamed to .empty-state, frame/action/glyph helpers not needed on this page
+   dropped, icon mark drawn in CSS instead of an SVG slot. Entrance animation and reduced-motion
+   branch are kept. */
+.empty-state { display: flex; width: 100%; flex-direction: column; align-items: center; padding: clamp(var(--space-8), 8vw, var(--space-12)) var(--space-5); text-align: center; }
+.empty-state-icon { position: relative; display: grid; width: var(--space-12); height: var(--space-12); place-items: center; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-muted); color: var(--text-secondary); animation: empty-state-icon var(--duration-considered) var(--ease-enter) both; }
+.empty-state-icon::after { content: ""; width: 14px; height: 2px; border-radius: 1px; background: currentColor; }
+.empty-state-copy { display: flow-root; }
+.empty-state h3 { position: relative; margin: var(--space-5) 0 0; color: var(--foreground); font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); }
+.empty-state p { position: relative; max-width: 18rem; margin: var(--space-2) auto 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: balance; }
+@keyframes empty-state-icon { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .empty-state-icon { animation: none; } }
+
+/* Author display:flex would otherwise override the hidden attribute. */
+.empty-state[hidden] { display: none; }

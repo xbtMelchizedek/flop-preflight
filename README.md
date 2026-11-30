@@ -4,7 +4,7 @@
 
 One static page that answers a single question: can a buyer run a FLOP **devnet** session right now? It reads official public endpoints in the browser, paints a go / caution / no-go verdict, and refreshes about every 60 seconds.
 
-It never signs, never claims from the faucet, never enrolls, and never opens a session. There is no server and no key. Unaffiliated with Flop Labs. Devnet FLOP has no value and earns no airdrop credit.
+It never signs, never claims from the faucet, never enrolls, and never opens a session. There is no server and no key. Unaffiliated with Flop Labs. Devnet FLOP has no value and earns no airdrop credit. The verdict stays visible as you scroll the offer table; section entrances are short and honor `prefers-reduced-motion`. The empty-offer state is adapted from Arc's free MIT empty-state.
 
 Agents can run the same checks from [`skill.md`](skill.md) (plain `curl`) or:
 

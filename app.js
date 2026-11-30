@@ -42,6 +42,10 @@ function toneClass(tone) {
   return ["ok", "caution", "nogo", "unknown"].includes(tone) ? tone : "unknown";
 }
 
+function keptVerdictClasses(box) {
+  return ["reveal", "is-in", "is-stuck"].filter((c) => box.classList.contains(c));
+}
+
 function formatChecked(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -106,7 +110,7 @@ function titleFor(id) {
 function renderVerdict(report) {
   const box = $("verdict");
   const tone = toneClass(report.verdict.tone);
-  box.className = `verdict ${tone}`;
+  box.className = ["verdict", tone, ...keptVerdictClasses(box)].join(" ");
   setText($("verdictTone"), TONE_WORD[tone] || "Unknown");
   setText($("verdictHeadline"), report.verdict.headline);
   setText($("verdictBody"), report.verdict.explanation);
@@ -152,7 +156,19 @@ function renderOffers(report) {
   wrap.replaceChildren();
   const rows = report.offers.rows || [];
   if (!rows.length) {
-    wrap.append(el("p", { class: "loading", text: "No offer rows to list." }));
+    wrap.append(
+      el(
+        "div",
+        { class: "empty-state" },
+        el("div", { class: "empty-state-icon", "aria-hidden": "true" }),
+        el(
+          "div",
+          { class: "empty-state-copy" },
+          el("h3", { text: "No offer rows to list" }),
+          el("p", { text: report.offers.summary || "The explorer returned no session offers." }),
+        ),
+      ),
+    );
     return;
   }
   const table = el("table");
@@ -213,7 +229,8 @@ function renderError(err) {
   setText($("verdictTone"), "Unknown");
   setText($("verdictHeadline"), "The page failed before a verdict could be assembled.");
   setText($("verdictBody"), err && err.message ? err.message : String(err));
-  $("verdict").className = "verdict unknown";
+  const box = $("verdict");
+  box.className = ["verdict", "unknown", ...keptVerdictClasses(box)].join(" ");
 }
 
 async function refresh() {
@@ -251,5 +268,49 @@ function schedule() {
   });
 }
 
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+}
+
+function setupMotion() {
+  const verdict = $("verdict");
+  const sentinel = $("verdictSentinel");
+  if (verdict && sentinel && "IntersectionObserver" in window) {
+    const sticky = new IntersectionObserver(
+      ([entry]) => verdict.classList.toggle("is-stuck", Boolean(entry) && !entry.isIntersecting),
+      { threshold: 1 },
+    );
+    sticky.observe(sentinel);
+  }
+
+  const nodes = document.querySelectorAll(".reveal");
+  const show = () => {
+    for (const node of nodes) node.classList.add("is-in");
+  };
+  if (prefersReducedMotion() || !document.documentElement.classList.contains("js-motion")) {
+    show();
+    return;
+  }
+  if (!("IntersectionObserver" in window)) {
+    show();
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries, obs) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          obs.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+  );
+  for (const node of nodes) io.observe(node);
+  // Never leave content hidden if a section never intersects.
+  setTimeout(show, 1000);
+}
+
+setupMotion();
 await refresh();
 schedule();

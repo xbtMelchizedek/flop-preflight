@@ -6,11 +6,17 @@
   <meta name="description" content="Read-only live check: can a FLOP devnet buyer run a session right now? Faucet, gateway, explorer, runtime, and miner offers.">
   <title>FLOP Preflight</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="arc/empty-state.css">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+    }
+  </script>
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
+    <header class="top reveal">
       <div class="brand">
         <div class="kicker">FLOP devnet · read only</div>
         <h1>Preflight</h1>
@@ -24,7 +30,8 @@
       </div>
     </header>
 
-    <section id="verdict" class="verdict unknown" aria-live="polite">
+    <div id="verdictSentinel" class="verdict-sentinel" aria-hidden="true"></div>
+    <section id="verdict" class="verdict unknown reveal" aria-live="polite">
       <div class="rail" aria-hidden="true"></div>
       <div>
         <div class="tone" id="verdictTone">Checking</div>
@@ -34,9 +41,9 @@
       </div>
     </section>
 
-    <section class="grid" id="lights"></section>
+    <section class="grid reveal" id="lights"></section>
 
-    <section class="card wide" id="offersCard">
+    <section class="card wide reveal" id="offersCard">
       <div class="card-head">
         <h3>Session offers</h3>
         <span class="light unknown" id="offersLight"><span class="dot"></span><span>…</span></span>
